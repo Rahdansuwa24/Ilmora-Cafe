@@ -54,6 +54,32 @@
   scrollbar-width: none;
 }
 
+@keyframes ilmora-holo-float {
+  0%, 100% {
+    transform: perspective(750px) rotateX(6deg) translateY(0px) scale(1.03);
+  }
+  50% {
+    transform: perspective(750px) rotateX(3deg) translateY(-8px) scale(1.06);
+  }
+}
+
+@keyframes ilmora-holo-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+.animate-holo-float {
+  animation: ilmora-holo-float 3s ease-in-out infinite;
+}
+
+.animate-holo-scan {
+  animation: ilmora-holo-scan 4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

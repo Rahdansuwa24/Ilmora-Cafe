@@ -249,10 +249,10 @@ export function StaffLayout() {
               Sesi Aktif
             </Badge>
             <NavLink
-              to="/customer-preview"
+              to="/app/beranda"
               className="min-h-[38px] inline-flex items-center rounded-full border border-primary/20 bg-canvas px-3 py-1.5 text-xs font-jakarta font-semibold text-primary hover:bg-primary-soft transition-colors"
             >
-              Pratinjau Customer
+              Portal Customer
             </NavLink>
           </div>
         </header>
