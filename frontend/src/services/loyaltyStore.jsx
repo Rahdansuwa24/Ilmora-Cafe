@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
+  INITIAL_ACHIEVEMENTS,
   INITIAL_BATTLE_PASS,
   INITIAL_INGREDIENTS_FORECAST,
   INITIAL_MEMBERS,
@@ -12,30 +13,34 @@ import {
   INITIAL_VOUCHERS,
   MENU_CATALOG
 } from "../data/seedData";
-import { isVoucherExpired, parseIlmoraQR, tierFromXp, uid } from "../lib/utils";
+import { fmtDate, isVoucherExpired, parseIlmoraQR, tierFromXp, uid } from "../lib/utils";
 
-const STORAGE_KEY = "ilmora_staff_portal_v1";
+const STORAGE_KEY = "ilmora_loyalty_portal_v2";
+export const ROULETTE_SPIN_COST = 50;
 
 function loadInitialState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch {
-    // fallback to seed
+    // fallback to default
   }
   return null;
 }
 
 const DEFAULT_STATE = {
   session: null,
+  customerSession: null,
   staffs: INITIAL_STAFFS,
   members: INITIAL_MEMBERS,
   menus: MENU_CATALOG,
   battlePass: INITIAL_BATTLE_PASS,
   missions: INITIAL_MISSIONS,
+  achievements: INITIAL_ACHIEVEMENTS,
   rewards: INITIAL_REWARDS,
   roulettePrizes: INITIAL_ROULETTE_PRIZES,
   vouchers: INITIAL_VOUCHERS,
+  rouletteLogs: [],
   promos: INITIAL_PROMOS,
   transactions: INITIAL_TRANSACTIONS,
   ingredients: INITIAL_INGREDIENTS_FORECAST,
@@ -57,7 +62,7 @@ export function LoyaltyProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // ignore quota errors
+      // ignore storage quota errors
     }
   }, [state]);
 
@@ -69,6 +74,7 @@ export function LoyaltyProvider({ children }) {
     }, 3800);
   };
 
+  // --- STAFF AUTH ---
   const loginStaff = (email, password) => {
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPass = String(password || "");
@@ -78,12 +84,9 @@ export function LoyaltyProvider({ children }) {
     const staff = state.staffs.find(
       (s) => s.email.toLowerCase() === cleanEmail && s.pass === cleanPass
     );
-    if (!staff) {
-      return { ok: false, error: "Email atau kata sandi staff tidak valid." };
-    }
-    if (!staff.active) {
-      return { ok: false, error: "Akun staff sedang dinonaktifkan oleh Admin." };
-    }
+    if (!staff) return { ok: false, error: "Email atau kata sandi staff tidak valid." };
+    if (!staff.active) return { ok: false, error: "Akun staff sedang dinonaktifkan oleh Admin." };
+
     const session = {
       id: staff.id,
       name: staff.name,
@@ -101,6 +104,279 @@ export function LoyaltyProvider({ children }) {
     pushToast("Sesi staff ditutup.");
   };
 
+  // --- CUSTOMER AUTH & PROFILE ---
+  const loginCustomer = (email, password) => {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPass = String(password || "");
+    if (!cleanEmail || !cleanPass) {
+      return { ok: false, error: "Email dan kata sandi wajib diisi." };
+    }
+    const member = state.members.find(
+      (m) => m.email.toLowerCase() === cleanEmail && (m.pass || "member123") === cleanPass
+    );
+    if (!member) return { ok: false, error: "Email atau kata sandi member tidak sesuai." };
+    if (member.active === false) return { ok: false, error: "Akun member sedang dinonaktifkan." };
+
+    const customerSession = { memberId: member.id, email: member.email, role: "customer" };
+    setState((prev) => ({ ...prev, customerSession }));
+    pushToast(`Selamat datang kembali, ${member.name}.`);
+    return { ok: true, member };
+  };
+
+  const registerCustomer = ({ name, email, phone, password }) => {
+    const cleanName = String(name || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPhone = String(phone || "").trim();
+    const cleanPass = String(password || "");
+
+    if (!cleanName || !cleanEmail.includes("@") || cleanPass.length < 6) {
+      return { ok: false, error: "Nama lengkap, email valid, dan kata sandi min. 6 karakter wajib diisi." };
+    }
+    if (state.members.some((m) => m.email.toLowerCase() === cleanEmail)) {
+      return { ok: false, error: "Email sudah terdaftar sebagai member Ilmora Cafe." };
+    }
+
+    const nextNum = state.members.length + 1;
+    const newId = `ILM-${String(nextNum).padStart(3, "0")}`;
+    const newMember = {
+      id: newId,
+      name: cleanName,
+      email: cleanEmail,
+      pass: cleanPass,
+      phone: cleanPhone || "-",
+      tier: "Bronze",
+      points: 100,
+      xp: 0,
+      passXp: 0,
+      dailyXp: 0,
+      monthlyXp: 0,
+      visits: 0,
+      joinDate: fmtDate(Date.now()),
+      active: true,
+      claimedTierIds: [],
+      missionProgress: {},
+      unlockedAchievements: ["ach-1"]
+    };
+
+    const customerSession = { memberId: newId, email: cleanEmail, role: "customer" };
+    setState((prev) => ({
+      ...prev,
+      members: [...prev.members, newMember],
+      customerSession
+    }));
+    pushToast(`Pendaftaran berhasil! Bonus +100 Poin untuk member baru (${newId}).`);
+    return { ok: true, member: newMember };
+  };
+
+  const logoutCustomer = () => {
+    setState((prev) => ({ ...prev, customerSession: null }));
+    pushToast("Anda telah keluar dari portal member.");
+  };
+
+  const updateCustomerProfile = ({ name, phone }) => {
+    const memberId = state.customerSession?.memberId;
+    if (!memberId) return { ok: false, error: "Sesi member tidak ditemukan." };
+    if (!String(name || "").trim()) {
+      return { ok: false, error: "Nama tampilan tidak boleh kosong." };
+    }
+    setState((prev) => ({
+      ...prev,
+      members: prev.members.map((m) =>
+        m.id === memberId ? { ...m, name: name.trim(), phone: String(phone || "").trim() || "-" } : m
+      )
+    }));
+    pushToast("Profil member berhasil diperbarui.");
+    return { ok: true };
+  };
+
+  // --- CUSTOMER GAMIFICATION ACTIONS ---
+  const claimMission = (missionId) => {
+    const memberId = state.customerSession?.memberId;
+    const member = state.members.find((m) => m.id === memberId);
+    const mission = state.missions.find((ms) => ms.id === missionId);
+    if (!member || !mission) return { ok: false, error: "Data misi atau member tidak ditemukan." };
+
+    const prog = member.missionProgress?.[missionId] || { current: 0, claimed: false };
+    if (prog.claimed) return { ok: false, error: "Hadiah misi ini sudah diklaim pada periode berjalan." };
+    if (prog.current < mission.targetValue) {
+      return { ok: false, error: "Syarat misi belum terpenuhi." };
+    }
+
+    setState((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const nextXp = m.xp + mission.rewardXp;
+        return {
+          ...m,
+          points: m.points + mission.rewardPoints,
+          xp: nextXp,
+          passXp: (m.passXp || 0) + mission.rewardXp,
+          dailyXp: (m.dailyXp || 0) + mission.rewardXp,
+          monthlyXp: (m.monthlyXp || 0) + mission.rewardXp,
+          tier: tierFromXp(nextXp),
+          missionProgress: {
+            ...(m.missionProgress || {}),
+            [missionId]: { ...prog, claimed: true }
+          }
+        };
+      })
+    }));
+
+    pushToast(`Misi selesai! +${mission.rewardPoints} Poin dan +${mission.rewardXp} Pass XP masuk ke akun.`);
+    return { ok: true };
+  };
+
+  const claimBattlePassTier = (tierId) => {
+    const memberId = state.customerSession?.memberId;
+    const member = state.members.find((m) => m.id === memberId);
+    const tier = state.battlePass.tiers.find((t) => t.id === tierId);
+    if (!member || !tier) return { ok: false, error: "Level Battle Pass tidak ditemukan." };
+
+    if ((member.claimedTierIds || []).includes(tierId)) {
+      return { ok: false, error: "Reward level ini sudah pernah diklaim." };
+    }
+    if ((member.passXp || 0) < tier.requiredXp) {
+      return { ok: false, error: `Pass XP belum mencukupi (butuh ${tier.requiredXp} XP).` };
+    }
+
+    let issuedVoucher = null;
+    if (tier.rewardType === "voucher") {
+      issuedVoucher = {
+        id: uid("vc"),
+        code: `ILM-BP${tier.level}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        label: tier.rewardLabel,
+        memberId: member.id,
+        memberName: member.name,
+        sourceType: "battle_pass",
+        used: false,
+        expiresAt: Date.now() + 21 * 86400000,
+        usedAt: null,
+        redeemedBy: null
+      };
+    }
+
+    setState((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        return {
+          ...m,
+          points: tier.rewardType === "points" ? m.points + Number(tier.rewardValue || 0) : m.points,
+          claimedTierIds: [...(m.claimedTierIds || []), tierId]
+        };
+      }),
+      vouchers: issuedVoucher ? [issuedVoucher, ...prev.vouchers] : prev.vouchers
+    }));
+
+    pushToast(`Reward Level ${tier.level} (${tier.rewardLabel}) berhasil diklaim!`);
+    return { ok: true, voucher: issuedVoucher };
+  };
+
+  const spinRoulette = () => {
+    const memberId = state.customerSession?.memberId;
+    const member = state.members.find((m) => m.id === memberId);
+    if (!member) return { ok: false, error: "Silakan login sebagai member terlebih dahulu." };
+    if (member.points < ROULETTE_SPIN_COST) {
+      return { ok: false, error: `Poin tidak mencukupi. Dibutuhkan ${ROULETTE_SPIN_COST} Poin untuk memutar roda.` };
+    }
+    if (!state.roulettePrizes.length) {
+      return { ok: false, error: "Belum ada segmen hadiah Roulette aktif." };
+    }
+
+    // Server-authoritative weighted selection
+    const totalWeight = state.roulettePrizes.reduce((s, p) => s + Number(p.weight || 1), 0);
+    let roll = Math.random() * totalWeight;
+    let winningIndex = 0;
+    for (let i = 0; i < state.roulettePrizes.length; i++) {
+      roll -= Number(state.roulettePrizes[i].weight || 1);
+      if (roll <= 0) {
+        winningIndex = i;
+        break;
+      }
+    }
+    const prize = state.roulettePrizes[winningIndex];
+    let issuedVoucher = null;
+
+    if (prize.type === "voucher") {
+      issuedVoucher = {
+        id: uid("vc"),
+        code: `ILM-WHL-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        label: prize.label,
+        memberId: member.id,
+        memberName: member.name,
+        sourceType: "roulette",
+        used: false,
+        expiresAt: Date.now() + 14 * 86400000,
+        usedAt: null,
+        redeemedBy: null
+      };
+    }
+
+    const spinEntry = {
+      id: uid("spin"),
+      memberId: member.id,
+      prizeId: prize.id,
+      label: prize.label,
+      type: prize.type,
+      value: prize.value,
+      colorHex: prize.colorHex || "#286B80",
+      textColor: prize.textColor || "#FFFFFF",
+      createdAt: Date.now()
+    };
+
+    setState((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const bonusPts = prize.type === "points" ? Number(prize.value || 0) : 0;
+        return {
+          ...m,
+          points: m.points - ROULETTE_SPIN_COST + bonusPts
+        };
+      }),
+      vouchers: issuedVoucher ? [issuedVoucher, ...prev.vouchers] : prev.vouchers,
+      rouletteLogs: [spinEntry, ...(prev.rouletteLogs || [])].slice(0, 20)
+    }));
+
+    return { ok: true, winningIndex, prize, voucher: issuedVoucher };
+  };
+
+  const redeemCatalogReward = (rewardId) => {
+    const memberId = state.customerSession?.memberId;
+    const member = state.members.find((m) => m.id === memberId);
+    const reward = state.rewards.find((r) => r.id === rewardId);
+    if (!member || !reward) return { ok: false, error: "Data reward atau member tidak ditemukan." };
+    if (member.points < reward.cost) {
+      return { ok: false, error: `Poin Anda kurang (${member.points} / ${reward.cost} Poin).` };
+    }
+
+    const voucher = {
+      id: uid("vc"),
+      code: `ILM-CAT-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+      label: reward.name,
+      memberId: member.id,
+      memberName: member.name,
+      sourceType: "redeem",
+      used: false,
+      expiresAt: Date.now() + Number(reward.validDays || 14) * 86400000,
+      usedAt: null,
+      redeemedBy: null
+    };
+
+    setState((prev) => ({
+      ...prev,
+      members: prev.members.map((m) =>
+        m.id === memberId ? { ...m, points: m.points - reward.cost } : m
+      ),
+      vouchers: [voucher, ...prev.vouchers]
+    }));
+
+    pushToast(`Penukaran ${reward.name} berhasil. Voucher QR siap dipakai di kasir.`);
+    return { ok: true, voucher };
+  };
+
+  // --- KASIR & ADMIN ACTIONS ---
   const findMember = (query) => {
     const q = String(query || "").trim();
     if (!q) return null;
@@ -158,13 +434,32 @@ export function LoyaltyProvider({ children }) {
       const nextMembers = prev.members.map((m) => {
         if (!member || m.id !== member.id) return m;
         const nextXp = m.xp + xpEarned;
+        const nextProg = { ...(m.missionProgress || {}) };
+        for (const ms of prev.missions) {
+          const cur = nextProg[ms.id] || { current: 0, claimed: false };
+          if (cur.claimed) continue;
+          if (ms.ruleType === "tx_count") {
+            nextProg[ms.id] = { ...cur, current: Math.min(ms.targetValue, cur.current + 1) };
+          } else if (ms.ruleType === "min_spend" && amount >= ms.targetValue) {
+            nextProg[ms.id] = { ...cur, current: ms.targetValue };
+          } else if (ms.ruleType === "category_combo" && cartItems.length > 0) {
+            const hasCoffee = cartItems.some((c) => c.cat === "coffee");
+            const hasPastry = cartItems.some((c) => c.cat === "pastry");
+            if (hasCoffee && hasPastry) {
+              nextProg[ms.id] = { ...cur, current: ms.targetValue };
+            }
+          }
+        }
         updatedMember = {
           ...m,
           points: m.points + pointsEarned,
           xp: nextXp,
           passXp: (m.passXp || 0) + xpEarned,
+          dailyXp: (m.dailyXp || 0) + xpEarned,
+          monthlyXp: (m.monthlyXp || 0) + xpEarned,
           tier: tierFromXp(nextXp),
-          visits: m.visits + 1
+          visits: m.visits + 1,
+          missionProgress: nextProg
         };
         return updatedMember;
       });
@@ -197,15 +492,9 @@ export function LoyaltyProvider({ children }) {
 
   const redeemVoucher = (rawInput) => {
     const voucher = lookupVoucher(rawInput);
-    if (!voucher) {
-      return { ok: false, error: "Kode voucher tidak ditemukan di sistem." };
-    }
-    if (voucher.used) {
-      return { ok: false, error: `Voucher ${voucher.code} sudah pernah dipakai.` };
-    }
-    if (isVoucherExpired(voucher)) {
-      return { ok: false, error: `Voucher ${voucher.code} sudah kedaluwarsa.` };
-    }
+    if (!voucher) return { ok: false, error: "Kode voucher tidak ditemukan di sistem." };
+    if (voucher.used) return { ok: false, error: `Voucher ${voucher.code} sudah pernah dipakai.` };
+    if (isVoucherExpired(voucher)) return { ok: false, error: `Voucher ${voucher.code} sudah kedaluwarsa.` };
 
     const updated = {
       ...voucher,
@@ -283,13 +572,7 @@ export function LoyaltyProvider({ children }) {
     if (payload.endDate <= payload.startDate) {
       return { ok: false, error: "Tanggal berakhir harus lebih besar dari tanggal mulai." };
     }
-    setState((prev) => ({
-      ...prev,
-      battlePass: {
-        ...prev.battlePass,
-        ...payload
-      }
-    }));
+    setState((prev) => ({ ...prev, battlePass: { ...prev.battlePass, ...payload } }));
     pushToast("Pengaturan Season Battle Pass disimpan.");
     return { ok: true };
   };
@@ -304,10 +587,7 @@ export function LoyaltyProvider({ children }) {
         ? prev.battlePass.tiers.map((t) => (t.id === tier.id ? tier : t))
         : [...prev.battlePass.tiers, { ...tier, id: uid("tier") }];
       nextTiers.sort((a, b) => Number(a.level) - Number(b.level));
-      return {
-        ...prev,
-        battlePass: { ...prev.battlePass, tiers: nextTiers }
-      };
+      return { ...prev, battlePass: { ...prev.battlePass, tiers: nextTiers } };
     });
     pushToast("Reward level Battle Pass disimpan.");
     return { ok: true };
@@ -441,16 +721,35 @@ export function LoyaltyProvider({ children }) {
 
   const resetDemoData = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setState((prev) => ({ ...DEFAULT_STATE, session: prev.session }));
+    setState((prev) => ({
+      ...DEFAULT_STATE,
+      session: prev.session,
+      customerSession: prev.customerSession
+    }));
     pushToast("Data simulasi dikembalikan ke setelan awal.");
   };
 
+  const currentMember = useMemo(() => {
+    if (!state.customerSession?.memberId) return null;
+    return state.members.find((m) => m.id === state.customerSession.memberId) || null;
+  }, [state.members, state.customerSession]);
+
   const value = {
     ...state,
+    currentMember,
+    rouletteLogs: state.rouletteLogs || [],
     toasts,
     pushToast,
     loginStaff,
     logoutStaff,
+    loginCustomer,
+    registerCustomer,
+    logoutCustomer,
+    updateCustomerProfile,
+    claimMission,
+    claimBattlePassTier,
+    spinRoulette,
+    redeemCatalogReward,
     findMember,
     createTransaction,
     lookupVoucher,

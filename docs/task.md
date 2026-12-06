@@ -37,10 +37,10 @@ Rencana eksekusi disusun bertahap dengan prinsip **Fullstack & PostgreSQL First*
 **Target**: UI sesuai Stitch `Ilmora Cafe Loyalty App`, modular, responsif, dan terhubung ke `backend-web/`.
 - [x] **[FS]** Sinkronkan `tailwind.config.js` & CSS tokens ke Design System Google Stitch (`#286B80`, `#5CAAC4`, `#E8D2B5`, `#2C1810`, `Plus Jakarta Sans` + `Inter`)
 - [x] **[FS]** Pasang `shadcn/ui` primitives (Dialog, Tabs, Button, Card, Badge, Input) & pisahkan modul Staff/Admin/Kasir dari `LegacyCustomerPreview.jsx`
-- [ ] **[FS]** Integrasikan Better Auth client (`better-auth/react`) untuk Customer Login/Register & Staff Login ke `backend-web/` (UI portal Staff Login sudah siap dengan simulasi RBAC lokal)
-- [ ] **[FS]** Hubungkan portal Customer: Home Dashboard + QR (`qrcode.react`), **Battle Pass & Misi (Daily/Weekly)**, Roulette (`react-custom-roulette`), Rewards Catalog + Voucher QR, Leaderboard, Transaction History, Promo Inbox
+- [ ] **[FS]** Integrasikan Better Auth client (`better-auth/react`) untuk Customer Login/Register & Staff Login ke `backend-web/` (UI Login Customer & Staff sudah siap dengan simulasi lokal)
+- [x] **[FS]** Bangun UI portal Customer sesuai Stitch: Home Dashboard + QR (`qrcode.react`), **Season Battle Pass & Misi (Daily/Weekly)**, Roulette (`react-custom-roulette`), Rewards Catalog + Voucher QR, Leaderboard (Harian/Bulanan), Rekomendasi Populer (Fallback), Transaction History, Promo Inbox, & Profil
 - [x] **[FS]** Bangun UI portal Kasir & Admin sesuai Stitch: Staff Login RBAC, Transaksi Kasir + QR Scanner (`html5-qrcode`), Redeem Voucher QR, CRUD Member & Staff, CRUD Season Battle Pass/Misi/Reward/Roulette/Promo, Analitik (`Recharts`), & Simulasi Forecasting Bahan Baku
-- [ ] **[FS]** Hubungkan seluruh aksi Staff/Kasir/Admin dari `loyaltyStore.jsx` ke endpoint REST `backend-web/` setelah database PostgreSQL siap
+- [ ] **[FS]** Hubungkan seluruh aksi Customer/Kasir/Admin dari `loyaltyStore.jsx` ke endpoint REST `backend-web/` setelah database PostgreSQL siap
 
 ---
 

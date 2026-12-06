@@ -45,7 +45,7 @@
 | 2 | `2. Home Dashboard` | `a74ec6d1223e42d7a440ea14bab94cd8` *(v2 ID/Rp)* | F-01, F-03, F-04 | Kartu QR Member (`qrcode.react`), saldo Poin, Level/Tier, ringkasan **Season Battle Pass**, & preview menu `Rp`. |
 | 3 | `3. Leaderboard` | `9503be1c055342d380f576d23d8e0d0c` *(v2 ID/Poin)* | F-03 | Tab toggle **Harian** & **Bulanan** (`Poin` / `XP`); panggil `GET /api/leaderboard?period=...`. |
 | 4 | `4. Season Battle Pass & Misi` | `2c06157fe8f24e67bdc8b94f00a00ea4` *(v2 Battle Pass)* | **F-04 (Unified Battle Pass)** | Header **Season 1: Seduh Kampus** (2–3 bln fleksibel), track **Pass Level Rewards** (Level 1–10+), tab **Misi Harian** & **Misi Mingguan** (dual reward `XP Pass + Poin`), & **Pencapaian**. |
-| 5 | `5. Roulette Mini-Game` | `00bc7590d10c468bb9070fcb230de0fe` *(v2 ID/Poin)* | F-05 | Gunakan `react-custom-roulette`; tombol `Putar Roda (50 Poin)` memanggil `POST /api/roulette/spin`, putar ke `winningIndex` dari server. |
+| 5 | `5. Roulette Mini-Game` | `00bc7590d10c468bb9070fcb230de0fe` *(v2 ID/Poin)* | F-05 | Roda hologram SVG kustom (`CustomerRoulettePage.jsx`) dengan proyeksi 3D; tombol `Putar Roda (50 Poin)` memanggil `POST /api/roulette/spin`, putar ke `winningIndex` dari server. |
 | 6 | `6. Rewards Catalog` | `9b86b3f3f76f4a0d8302781cffc3706d` *(v2 ID/Rp)* | F-05 | Katalog tukar `Poin` berhadiah `Rp`/menu + dompet Voucher QR (`ILMORA-VOUCHER:<CODE>`). |
 | 7 | `7. Personalized Recommendations` | `c76542f05d8a4bacad2a9fbb8cbbd5bc` *(v2 ID/Rp)* | F-08 | Fase 1 tampilkan menu terpopuler (`Rp`); Fase 2 sambungkan ke `backend-ai` (FastAPI). |
 | 8 | `8. Transaction History` | `c5241d41f2b744adb28787bfd0f66ab5` *(v2 ID/Rp)* | F-02 | Daftar riwayat transaksi kasir (`Rp`) & perolehan `Poin`/`XP`. |
@@ -62,6 +62,24 @@
 | 5 | `6. Forecasting Bahan Baku` | `246c65ba9b4f4f7fa480226583376450` | F-09 | Grafik `Recharts` prediksi 7 hari + alert badge merah stok kritis `1–2 hari`. |
 | 6 | `7. Manajemen Promo & Broadcast` | `26c3b04fa0c14d82b7ebb443acd2657f` | F-07 | Form CRUD promo/pengumuman dengan validasi tanggal kedaluwarsa. |
 | 7 | `8. Konfigurasi Reward & Misi` (*+ Season Battle Pass*) | `6e685af9c7d44a659aa6faa65bf7bb28` | **F-04, F-06** | Sudah mencakup panel CRUD **Manajemen Season Battle Pass** (nama season, `start_date`/`end_date` 2–3 bln fleksibel, reward per level) + Misi + Katalog Reward + Roulette + Tier. |
+
+### C. Pemetaan Rute URL Frontend Aktif (`frontend/src/App.jsx`)
+| URL Path | Halaman / Komponen | Akses | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `/` | `CustomerLandingPage.jsx` | Publik | Landing page publik Ilmora Cafe: showcase menu unggulan, info & promo (`#promo`), ringkasan Battle Pass (`#battle-pass`), katalog menu berpaginasi (`#menu`), & pratinjau peringkat (`#peringkat`). |
+| `/login` | `CustomerAuthPage.jsx` | Publik | Masuk & daftar akun member customer. |
+| `/app/beranda` | `CustomerHomePage.jsx` | Customer | Dashboard member, QR ID, saldo Poin/XP, & ringkasan Season Battle Pass. |
+| `/app/battle-pass` | `CustomerBattlePassPage.jsx` | Customer | Track hadiah level Season Battle Pass, Misi Harian/Mingguan, & Pencapaian. |
+| `/app/roulette` | `CustomerRoulettePage.jsx` | Customer | Mini-game Roda Keberuntungan hologram 3D & riwayat putaran terakhir. |
+| `/app/rewards` | `CustomerRewardsPage.jsx` | Customer | Katalog tukar poin & Dompet Voucher QR. |
+| `/app/leaderboard` | `CustomerLeaderboardPage.jsx` | Customer | Papan peringkat Harian & Bulanan. |
+| `/app/rekomendasi` | `CustomerRecommendationsPage.jsx` | Customer | Katalog menu & rekomendasi personalisasi. |
+| `/app/riwayat` | `CustomerHistoryPage.jsx` | Customer | Riwayat transaksi kasir & perolehan Poin/XP. |
+| `/app/inbox` | `CustomerInboxPage.jsx` | Customer | Kotak masuk promo & pengumuman kafe. |
+| `/app/profil` | `CustomerProfilePage.jsx` | Customer | Profil member, pengaturan akun, & logout. |
+| `/staff/login` | `StaffLoginPage.jsx` | Publik | Login portal staf (Kasir & Admin). |
+| `/staff/kasir` | `CashierPosPage.jsx` | Kasir & Admin | Input transaksi POS, scan QR member & redeem voucher. |
+| `/staff/admin/*` | `Admin*Page.jsx` | Admin | Analitik, forecasting bahan baku, manajemen member, gamifikasi, & promo. |
 
 ---
 

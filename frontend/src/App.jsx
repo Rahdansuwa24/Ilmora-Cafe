@@ -1,7 +1,18 @@
-import React, { Suspense, lazy } from "react";
+import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { CustomerLayout } from "./components/customer/CustomerLayout";
 import { StaffLayout } from "./components/staff/StaffLayout";
-import { StateBox } from "./components/ui/primitives";
+import { CustomerAuthPage } from "./pages/customer/CustomerAuthPage";
+import { CustomerBattlePassPage } from "./pages/customer/CustomerBattlePassPage";
+import { CustomerHistoryPage } from "./pages/customer/CustomerHistoryPage";
+import { CustomerHomePage } from "./pages/customer/CustomerHomePage";
+import { CustomerInboxPage } from "./pages/customer/CustomerInboxPage";
+import CustomerLandingPage from "./pages/customer/CustomerLandingPage";
+import { CustomerLeaderboardPage } from "./pages/customer/CustomerLeaderboardPage";
+import { CustomerProfilePage } from "./pages/customer/CustomerProfilePage";
+import { CustomerRecommendationsPage } from "./pages/customer/CustomerRecommendationsPage";
+import { CustomerRewardsPage } from "./pages/customer/CustomerRewardsPage";
+import { CustomerRoulettePage } from "./pages/customer/CustomerRoulettePage";
 import { AdminAnalyticsPage } from "./pages/staff/AdminAnalyticsPage";
 import { AdminForecastingPage } from "./pages/staff/AdminForecastingPage";
 import { AdminGamificationPage } from "./pages/staff/AdminGamificationPage";
@@ -11,7 +22,13 @@ import { CashierPosPage } from "./pages/staff/CashierPosPage";
 import { StaffLoginPage } from "./pages/staff/StaffLoginPage";
 import { useLoyalty } from "./services/loyaltyStore";
 
-const LegacyCustomerPreview = lazy(() => import("./pages/LegacyCustomerPreview"));
+function RequireCustomer({ children }) {
+  const { customerSession } = useLoyalty();
+  if (!customerSession?.memberId) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
 
 function RequireStaff({ children }) {
   const { session } = useLoyalty();
@@ -32,9 +49,33 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/staff/login" replace />} />
-        <Route path="/staff/login" element={<StaffLoginPage />} />
+        <Route path="/" element={<CustomerLandingPage />} />
+        <Route path="/login" element={<CustomerAuthPage />} />
+        <Route path="/customer-preview" element={<Navigate to="/app/beranda" replace />} />
 
+        {/* Portal Customer */}
+        <Route
+          path="/app"
+          element={
+            <RequireCustomer>
+              <CustomerLayout />
+            </RequireCustomer>
+          }
+        >
+          <Route index element={<Navigate to="/app/beranda" replace />} />
+          <Route path="beranda" element={<CustomerHomePage />} />
+          <Route path="battle-pass" element={<CustomerBattlePassPage />} />
+          <Route path="roulette" element={<CustomerRoulettePage />} />
+          <Route path="rewards" element={<CustomerRewardsPage />} />
+          <Route path="leaderboard" element={<CustomerLeaderboardPage />} />
+          <Route path="rekomendasi" element={<CustomerRecommendationsPage />} />
+          <Route path="riwayat" element={<CustomerHistoryPage />} />
+          <Route path="inbox" element={<CustomerInboxPage />} />
+          <Route path="profil" element={<CustomerProfilePage />} />
+        </Route>
+
+        {/* Portal Staff (Kasir & Admin) */}
+        <Route path="/staff/login" element={<StaffLoginPage />} />
         <Route
           path="/staff"
           element={
@@ -87,21 +128,7 @@ export default function App() {
           />
         </Route>
 
-        <Route
-          path="/customer-preview"
-          element={
-            <Suspense
-              fallback={
-                <div className="min-h-screen flex items-center justify-center p-6">
-                  <StateBox state="loading" title="Memuat pratinjau portal customer..." />
-                </div>
-              }
-            >
-              <LegacyCustomerPreview />
-            </Suspense>
-          }
-        />
-        <Route path="*" element={<Navigate to="/staff/login" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

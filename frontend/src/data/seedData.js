@@ -26,101 +26,142 @@ export const INITIAL_MEMBERS = [
     id: "ILM-001",
     name: "Andara Prameswari",
     email: "andara@student.ac.id",
+    pass: "member123",
     phone: "0812-3401-8871",
     tier: "Gold",
     points: 1240,
     xp: 2840,
     passXp: 820,
+    dailyXp: 320,
+    monthlyXp: 2840,
     visits: 42,
     joinDate: "12 Sep 2026",
-    active: true
+    active: true,
+    claimedTierIds: ["tier-1"],
+    missionProgress: {
+      "m-1": { current: 1, claimed: false },
+      "m-2": { current: 45000, claimed: false },
+      "m-3": { current: 2, claimed: false },
+      "m-4": { current: 2, claimed: false }
+    },
+    unlockedAchievements: ["ach-1", "ach-2"]
   },
   {
     id: "ILM-002",
     name: "Rizky Ramadhan",
     email: "rizky.r@student.ac.id",
+    pass: "member123",
     phone: "0813-2209-4410",
     tier: "Platinum",
     points: 2310,
     xp: 5420,
     passXp: 1450,
+    dailyXp: 410,
+    monthlyXp: 5420,
     visits: 78,
     joinDate: "03 Sep 2026",
-    active: true
+    active: true,
+    claimedTierIds: ["tier-1", "tier-2", "tier-3"],
+    missionProgress: {},
+    unlockedAchievements: ["ach-1", "ach-2", "ach-3"]
   },
   {
     id: "ILM-003",
     name: "Sinta Maharani",
     email: "sinta.m@student.ac.id",
+    pass: "member123",
     phone: "0821-7788-1122",
     tier: "Gold",
     points: 980,
     xp: 2610,
     passXp: 680,
+    dailyXp: 280,
+    monthlyXp: 2610,
     visits: 39,
     joinDate: "20 Sep 2026",
-    active: true
+    active: true,
+    claimedTierIds: ["tier-1"],
+    missionProgress: {},
+    unlockedAchievements: ["ach-1"]
   },
   {
     id: "ILM-004",
     name: "Bagus Aditya",
     email: "bagus.aditya@gmail.com",
+    pass: "member123",
     phone: "0857-9912-3304",
     tier: "Silver",
     points: 620,
     xp: 1780,
     passXp: 460,
+    dailyXp: 150,
+    monthlyXp: 1780,
     visits: 25,
     joinDate: "05 Okt 2026",
-    active: true
+    active: true,
+    claimedTierIds: ["tier-1"],
+    missionProgress: {},
+    unlockedAchievements: ["ach-1"]
   },
   {
     id: "ILM-005",
     name: "Maya Putri",
     email: "maya.putri@gmail.com",
+    pass: "member123",
     phone: "0819-4455-6677",
     tier: "Silver",
     points: 540,
     xp: 1420,
     passXp: 340,
+    dailyXp: 190,
+    monthlyXp: 1420,
     visits: 21,
     joinDate: "18 Okt 2026",
-    active: true
+    active: true,
+    claimedTierIds: [],
+    missionProgress: {},
+    unlockedAchievements: ["ach-1"]
   },
   {
     id: "ILM-006",
     name: "Dimas Prasetyo",
     email: "dimas.p@gmail.com",
+    pass: "member123",
     phone: "0822-3344-5566",
     tier: "Bronze",
     points: 210,
     xp: 640,
     passXp: 180,
+    dailyXp: 90,
+    monthlyXp: 640,
     visits: 9,
     joinDate: "02 Nov 2026",
-    active: true
+    active: true,
+    claimedTierIds: [],
+    missionProgress: {},
+    unlockedAchievements: []
   }
 ];
 
 export const MENU_CATALOG = [
-  { id: "c-americano", cat: "coffee", name: "Americano", price: 18000, poin: 18, img: "/images/menu-coffee.jpg" },
-  { id: "c-cappuccino", cat: "coffee", name: "Cappuccino", price: 23000, poin: 23, img: "/images/menu-cappuccino.jpg" },
-  { id: "c-latte", cat: "coffee", name: "Coffee Latte", price: 23000, poin: 23, img: "/images/menu-card-latte.jpg" },
-  { id: "c-vietnam", cat: "coffee", name: "Vietnam Drip", price: 23000, poin: 23, img: "/images/menu-card-vietnam.jpg" },
-  { id: "c-tubruk", cat: "coffee", name: "Tubruk", price: 20000, poin: 20, img: "/images/menu-card-tubruk.jpg" },
-  { id: "c-v60", cat: "coffee", name: "V60", price: 25000, poin: 25, img: "/images/menu-v60.jpg" },
-  { id: "c-kopsus", cat: "coffee", name: "Kopi Susu", price: 25000, poin: 25, img: "/images/hero-kopisusu.jpg" },
-  { id: "n-chocolate", cat: "non", name: "Chocolate", price: 22000, poin: 22, img: "/images/menu-card-choco.jpg" },
-  { id: "n-redvelvet", cat: "non", name: "Red Velvet", price: 22000, poin: 22, img: "/images/menu-card-redvelvet.jpg" },
-  { id: "n-greentea", cat: "non", name: "Green Tea", price: 22000, poin: 22, img: "/images/menu-greentea.jpg" },
-  { id: "n-caramel", cat: "non", name: "Caramel", price: 22000, poin: 22, img: "/images/menu-caramel.jpg" },
-  { id: "n-hazelnut", cat: "non", name: "Hazelnut", price: 22000, poin: 22, img: "/images/menu-hazelnut.jpg" },
-  { id: "n-avocado", cat: "non", name: "Avocado", price: 25000, poin: 25, img: "/images/menu-card-avo.jpg" },
-  { id: "n-jasmine", cat: "non", name: "Jasmine Tea", price: 16000, poin: 16, img: "/images/menu-card-jasmine.jpg" },
-  { id: "n-lychee", cat: "non", name: "Lychee Tea", price: 20000, poin: 20, img: "/images/menu-card-lychee.jpg" },
-  { id: "p-butter", cat: "pastry", name: "Butter Croissant", price: 20000, poin: 20, img: "/images/menu-card-butter.jpg" },
-  { id: "p-croissant", cat: "pastry", name: "Croissant", price: 25000, poin: 25, img: "/images/menu-croissant.jpg" },
-  { id: "p-danish", cat: "pastry", name: "Danish Pastry", price: 25000, poin: 25, img: "/images/menu-card-danish.jpg" }
+  { id: "c-kopsus", cat: "coffee", name: "Kopi Susu", desc: "Signature creamy + gula aren, favorit semua kalangan.", price: 25000, poin: 25, popularRank: 1, img: "/images/hero-kopisusu.jpg" },
+  { id: "c-vietnam", cat: "coffee", name: "Vietnam Drip", desc: "Tetesan robusta + susu kental manis. Legit.", price: 23000, poin: 23, popularRank: 2, img: "/images/menu-card-vietnam.jpg" },
+  { id: "p-butter", cat: "pastry", name: "Butter Croissant", desc: "Renyah berlapis dengan mentega pilihan.", price: 20000, poin: 20, popularRank: 3, img: "/images/menu-card-butter.jpg" },
+  { id: "n-chocolate", cat: "non", name: "Chocolate", desc: "Cokelat hangat atau dingin yang rich & creamy.", price: 22000, poin: 22, popularRank: 4, img: "/images/menu-card-choco.jpg" },
+  { id: "c-latte", cat: "coffee", name: "Coffee Latte", desc: "Espresso lembut + susu creamy yang milky.", price: 23000, poin: 23, popularRank: 5, img: "/images/menu-card-latte.jpg" },
+  { id: "c-cappuccino", cat: "coffee", name: "Cappuccino", desc: "Espresso + susu steamed + foam tebal.", price: 23000, poin: 23, popularRank: 6, img: "/images/menu-cappuccino.jpg" },
+  { id: "c-v60", cat: "coffee", name: "V60", desc: "Manual brew pour-over. Bersih & aromatik.", price: 25000, poin: 25, popularRank: 7, img: "/images/menu-v60.jpg" },
+  { id: "c-americano", cat: "coffee", name: "Americano", desc: "Espresso + air panas. Pahit bersih, aroma bold.", price: 18000, poin: 18, popularRank: 8, img: "/images/menu-coffee.jpg" },
+  { id: "c-tubruk", cat: "coffee", name: "Tubruk", desc: "Kopi tubruk klasik diseduh langsung.", price: 20000, poin: 20, popularRank: 9, img: "/images/menu-card-tubruk.jpg" },
+  { id: "n-redvelvet", cat: "non", name: "Red Velvet", desc: "Manis lembut dengan aroma kakao khas.", price: 22000, poin: 22, popularRank: 10, img: "/images/menu-card-redvelvet.jpg" },
+  { id: "n-greentea", cat: "non", name: "Green Tea", desc: "Matcha milky yang segar & menenangkan.", price: 22000, poin: 22, popularRank: 11, img: "/images/menu-greentea.jpg" },
+  { id: "n-caramel", cat: "non", name: "Caramel", desc: "Susu + karamel dengan rasa manis seimbang.", price: 22000, poin: 22, popularRank: 12, img: "/images/menu-caramel.jpg" },
+  { id: "n-hazelnut", cat: "non", name: "Hazelnut", desc: "Susu creamy dengan sentuhan hazelnut.", price: 22000, poin: 22, popularRank: 13, img: "/images/menu-hazelnut.jpg" },
+  { id: "n-avocado", cat: "non", name: "Avocado", desc: "Jus alpukat + susu + cokelat.", price: 25000, poin: 25, popularRank: 14, img: "/images/menu-card-avo.jpg" },
+  { id: "n-jasmine", cat: "non", name: "Jasmine Tea", desc: "Teh melati ringan & wangi, menyegarkan.", price: 16000, poin: 16, popularRank: 15, img: "/images/menu-card-jasmine.jpg" },
+  { id: "n-lychee", cat: "non", name: "Lychee Tea", desc: "Teh buah leci, manis segar.", price: 20000, poin: 20, popularRank: 16, img: "/images/menu-card-lychee.jpg" },
+  { id: "p-croissant", cat: "pastry", name: "Croissant", desc: "Renyah di luar, lembut di dalam. Teman ngopi.", price: 25000, poin: 25, popularRank: 17, img: "/images/menu-croissant.jpg" },
+  { id: "p-danish", cat: "pastry", name: "Danish Pastry", desc: "Pastry Denmark manis dengan isian.", price: 25000, poin: 25, popularRank: 18, img: "/images/menu-card-danish.jpg" }
 ];
 
 export const INITIAL_BATTLE_PASS = {
@@ -193,6 +234,13 @@ export const INITIAL_MISSIONS = [
   }
 ];
 
+export const INITIAL_ACHIEVEMENTS = [
+  { id: "ach-1", title: "Tegukan Pertama", desc: "Menyelesaikan transaksi member pertama di Ilmora Cafe.", badge: "Pemula" },
+  { id: "ach-2", title: "Pencinta Kopi Susu", desc: "Mengumpulkan minimal 2.500 XP untuk mencapai Tier Gold.", badge: "Tier Gold" },
+  { id: "ach-3", title: "Pelanggan Setia WFA", desc: "Mencatat lebih dari 50 kunjungan di Ilmora Cafe.", badge: "50+ Kunjungan" },
+  { id: "ach-4", title: "Penakluk Season 1", desc: "Mencapai Level 10 pada Season Battle Pass aktif.", badge: "Pass Master" }
+];
+
 export const INITIAL_REWARDS = [
   { id: "rw-1", name: "Free Espresso / Americano", cost: 200, validDays: 14, isActive: true },
   { id: "rw-2", name: "Voucher Diskon 20%", cost: 250, validDays: 14, isActive: true },
@@ -201,12 +249,12 @@ export const INITIAL_REWARDS = [
 ];
 
 export const INITIAL_ROULETTE_PRIZES = [
-  { id: "rp-1", label: "+50 Poin", type: "points", value: 50, weight: 25, colorHex: "#286B80" },
-  { id: "rp-2", label: "Voucher 15%", type: "voucher", value: 15, weight: 20, colorHex: "#5CAAC4" },
-  { id: "rp-3", label: "Free Kopi Susu", type: "voucher", value: 25000, weight: 10, colorHex: "#E8D2B5" },
-  { id: "rp-4", label: "+100 Poin", type: "points", value: 100, weight: 15, colorHex: "#2C1810" },
-  { id: "rp-5", label: "Free Croissant", type: "voucher", value: 20000, weight: 10, colorHex: "#005367" },
-  { id: "rp-6", label: "Belum Beruntung", type: "none", value: 0, weight: 20, colorHex: "#94A3B8" }
+  { id: "rp-1", label: "+50 Poin", type: "points", value: 50, weight: 25, colorHex: "#286B80", textColor: "#FFFFFF" },
+  { id: "rp-2", label: "Voucher 15%", type: "voucher", value: 15, weight: 20, colorHex: "#5CAAC4", textColor: "#001F28" },
+  { id: "rp-3", label: "Free Kopi Susu", type: "voucher", value: 25000, weight: 10, colorHex: "#E8D2B5", textColor: "#2C1810" },
+  { id: "rp-4", label: "+100 Poin", type: "points", value: 100, weight: 15, colorHex: "#2C1810", textColor: "#FFFFFF" },
+  { id: "rp-5", label: "Free Croissant", type: "voucher", value: 20000, weight: 10, colorHex: "#005367", textColor: "#FFFFFF" },
+  { id: "rp-6", label: "Coba Lagi", type: "none", value: 0, weight: 20, colorHex: "#CBD5E1", textColor: "#1E293B" }
 ];
 
 export const INITIAL_VOUCHERS = [
